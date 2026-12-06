@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+recognition/models/*.onnx
+recognition/records/
+recognition/dataset/

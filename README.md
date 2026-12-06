@@ -1,13 +1,18 @@
-# GuardianRoute — Conductor interface
+# GuardianRoute conductor prototype
 
-A local prototype for the conductor's boarding workflow. The interface checks a selected photo against the existing EDI face recognition demo and shows an illustrative vehicle assignment.
+A local prototype that checks a selected photo using the OpenCV recognition code and displays fictional route assignments. It does not save attendance or verify real student assignments.
 
-## Run locally on this Mac
+## Set up
 
-Keep this folder next to the existing EDI folder, .edi-venv, and mac_recognize.py in the project directory. Run:
+Install Python 3.12, then in this folder run
 
-    .edi-venv/bin/python EDI-2/server.py
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r recognition/requirements.txt
+    python server.py
 
-Open http://127.0.0.1:8766 in a browser. The original repository provides the face-recognition code and records. These dependencies are not included in this repository. This prototype uses fictional route assignments and does not authenticate users, save attendance, or verify real vehicle assignments.
+Open http://127.0.0.1:8766 in a browser. On the first recognition check, missing face models download from OpenCV Zoo and their checksums are verified.
 
-Future work includes parent, school or college, and transport-owner interfaces.
+Face records and photos are deliberately excluded from Git. Each team member needs to enrol consenting adults locally and build their own recognition records by placing photos in recognition/dataset/Name/ and running enrollment from the recognition folder. Without compatible records the app cannot identify an enrolled person. Demo route assignments in server.py must be updated to match the local test names.
+
+Never upload face records or photos without the appropriate permission. This is a prototype and must not be used for real boarding decisions.

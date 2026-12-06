@@ -2,7 +2,7 @@ from http.server import HTTPServer, BaseHTTPRequestHandler
 from pathlib import Path
 import subprocess, tempfile, json, sys, os
 ROOT=Path(__file__).resolve().parent
-PROJECT=ROOT.parent
+ENGINE=ROOT/'recognition'
 class Handler(BaseHTTPRequestHandler):
  def do_GET(self):
   if self.path not in ('/', '/index.html'):
@@ -16,8 +16,8 @@ class Handler(BaseHTTPRequestHandler):
    if length<1 or length>8*1024*1024: raise ValueError('Choose an image under 8 MB.')
    with tempfile.NamedTemporaryFile(suffix='.jpg') as f:
     f.write(self.rfile.read(length)); f.flush()
-    env=os.environ.copy(); env['PYTHONPATH']=str(PROJECT/'EDI')
-    p=subprocess.run([str(PROJECT/'.edi-venv/bin/python'),'-B',str(PROJECT/'mac_recognize.py'),'--image',f.name],cwd=PROJECT/'EDI',env=env,capture_output=True,text=True,timeout=30)
+    env=os.environ.copy(); env['PYTHONPATH']=str(ENGINE)
+    p=subprocess.run([sys.executable,'-B',str(ENGINE/'recognize.py'),'--image',f.name],cwd=ENGINE,env=env,capture_output=True,text=True,timeout=30)
    if p.returncode: raise ValueError('Could not read this image. Try a clear JPEG or PNG.')
    lines=p.stdout.splitlines()
    labels=[x for x in lines if x.startswith(('MATCH:', 'UNKNOWN'))]
