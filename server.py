@@ -3,14 +3,70 @@ from pathlib import Path
 import subprocess, tempfile, json, sys, os
 ROOT=Path(__file__).resolve().parent
 ENGINE=ROOT/'recognition'
+from http.cookies import SimpleCookie
+from urllib.parse import parse_qs
+import secrets, hashlib, time
+from accounts import load_accounts
+accounts = load_accounts()
+sessions = {}
+
 class Handler(BaseHTTPRequestHandler):
+ def token(self):
+  cookies = SimpleCookie()
+  try:
+   cookies.load(self.headers.get('Cookie', ''))
+   return cookies['gr_session'].value
+  except Exception:
+   return ''
+
+ def role(self):
+  role, expiry = sessions.get(self.token(), ('', 0))
+  return role if expiry > time.time() else ''
+
+ def page(self, text, code=200):
+  data = text.encode()
+  self.send_response(code)
+  self.send_header('Content-Type','text/html; charset=utf-8')
+  self.send_header('Cache-Control','no-store')
+  self.end_headers()
+  self.wfile.write(data)
+
+ def redirect(self, cookie):
+  self.send_response(303)
+  self.send_header('Set-Cookie',cookie+'; HttpOnly; SameSite=Strict; Path=/')
+  self.send_header('Location','/')
+  self.end_headers()
+
  def do_GET(self):
   if self.path not in ('/', '/index.html'):
    self.send_error(404); return
-  data=(ROOT/'index.html').read_bytes()
-  self.send_response(200); self.send_header('Content-Type','text/html; charset=utf-8'); self.send_header('Content-Length',str(len(data))); self.end_headers(); self.wfile.write(data)
+  role = self.role()
+  if not role:
+   self.page((ROOT/'login.html').read_text().replace('LOGIN_ERROR',''))
+   return
+  self.page((ROOT/'index.html').read_text().replace('SIGNED_IN_ROLE',role))
+
  def do_POST(self):
+  if self.path == '/login':
+   size = self.headers.get('Content-Length','0')
+   if not size.isdecimal() or int(size)>4096:
+    self.send_error(400); return
+   form=parse_qs(self.rfile.read(int(size)).decode(errors='replace'))
+   role=form.get('role',[''])[0]
+   password=form.get('password',[''])[0]
+   if role in accounts and form.get('username') == [role] and secrets.compare_digest(accounts[role],hashlib.sha256(password.encode()).digest()):
+    token=secrets.token_urlsafe(32)
+    sessions[token]=(role,time.time()+8*3600)
+    self.redirect('gr_session='+token)
+   else:
+    self.page((ROOT/'login.html').read_text().replace('LOGIN_ERROR','Check your workspace, account name and password.'),401)
+   return
+  if self.path == '/logout':
+   sessions.pop(self.token(),None)
+   self.redirect('gr_session=; Max-Age=0')
+   return
   if self.path!='/recognize': self.send_error(404); return
+  if self.role()!='conductor': self.send_error(403); return
   try:
    length=int(self.headers.get('Content-Length','0'))
    if length<1 or length>8*1024*1024: raise ValueError('Choose an image under 8 MB.')

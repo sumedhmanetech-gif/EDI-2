@@ -1,6 +1,6 @@
 # GuardianRoute interface prototype
 
-A local interactive demonstration with conductor, parent, school and transport-owner workspaces. Use the workspace navigation to switch between them. The animated route and van are illustrations. All trip data is fictional, held in browser memory and cleared on refresh. There is no login, GPS, notification delivery, database or actual attendance storage.
+A local interactive demonstration with conductor, parent, school and transport-owner workspaces. Sign in with the account for the workspace you want. Sign out to change roles. The animated route and van are illustrations. All trip data is fictional, held in browser memory and cleared on refresh. Each installation creates four local demo accounts. GPS, notification delivery, database storage and attendance history are pending.
 
 In the conductor workspace, choosing a photo uses the locally installed recognition engine and local face records. Correct and wrong bus results rely on fictional assignments in server.py. The scenario buttons do not run recognition.
 
@@ -20,3 +20,5 @@ Face records and photos are excluded from Git. To create your own records, place
     ../.venv/bin/python enroll.py
 
 Update the demo assignments in server.py for those names. Do not use the prototype for real boarding decisions.
+
+On first start, the server creates .demo-accounts.json in this folder with a password for each account. Open it locally to read the password. The account name is the role key (conductor, parent, school or owner). Keep this file private. Google Maps in the parent and fleet views displays Pune as an example service area and requires internet access.

@@ -3,3 +3,4 @@ __pycache__/
 recognition/models/*.onnx
 recognition/records/
 recognition/dataset/
+.demo-accounts.json
