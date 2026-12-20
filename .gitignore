@@ -4,3 +4,4 @@ recognition/models/*.onnx
 recognition/records/
 recognition/dataset/
 .demo-accounts.json
+.journeys.sqlite*

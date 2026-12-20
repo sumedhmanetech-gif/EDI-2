@@ -1,3 +1,170 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Sign in · GuardianRoute</title><style>
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#234135,#09110e 64%);color:#eef8f0;font:16px -apple-system,BlinkMacSystemFont,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px;color-scheme:dark}main{width:min(420px,100%);padding:32px;background:#14221c;border:1px solid #344f40;border-radius:26px}small{color:#b2f1c8;font-weight:700;letter-spacing:1px}h1{letter-spacing:-1px;margin-bottom:8px}p{color:#a6bdac;line-height:1.5}label{display:block;margin-top:17px}select,input,button{width:100%;padding:13px;border-radius:12px;font:inherit;margin-top:7px}select,input{background:#0b1711;border:1px solid #46604e;color:white}button{border:0;background:#b2f1c8;color:#123821;font-weight:700;margin-top:22px;cursor:pointer}
-</style><main><small>GUARDIANROUTE</small><h1>Welcome back.</h1><p>Sign in to your transport workspace.</p><form method="post" action="/login"><label>Workspace<select name="role"><option value="conductor">Conductor</option><option value="parent">Parent</option><option value="school">School administrator</option><option value="owner">Bus and van owner</option></select></label><label>Account name<input name="username" required autocomplete="username"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><div role="alert">LOGIN_ERROR</div><button>Sign in →</button></form></main></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101216">
+  <script>try{document.documentElement.dataset.theme=localStorage.getItem("guardianroute-theme")||"dark"}catch{document.documentElement.dataset.theme="dark"}</script>
+  <link rel="manifest" href="/app.webmanifest">
+  <link rel="apple-touch-icon" href="/icon192.png">
+  <title>GuardianRoute — Sign in</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --bg: #101216; --surface: #1c2027; --raised: #252a33; --control: #2a303a;
+  --text: #f4f6fa; --muted: #aeb7c7; --border: #343b47; --accent: #8cbbff;
+  --primary: #1769df; --focus: #8bbdff; --error: #ffabab;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f3f6; --surface: #fff; --raised: #f5f7fa; --control: #edf0f4;
+  --text: #1d2531; --muted: #596476; --border: #dce0e7; --accent: #0959bd;
+  --primary: #1769df; --focus: #1769df; --error: #a63745;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 27px;
+  background: var(--bg); color: var(--text);
+  font: 15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+  -webkit-font-smoothing: antialiased; font-optical-sizing: auto;
+}
+button,input { font: inherit; }
+button { cursor: pointer; }
+button:focus-visible,input:focus-visible,a:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.shell {
+  display: grid; grid-template-columns: 1fr 1.04fr; width: min(1080px,100%);
+  border: 1px solid var(--border); border-radius: 29px; overflow: hidden;
+  background: var(--surface); box-shadow: 0 24px 70px #10142630;
+}
+.story {
+  padding: 39px; display: flex; flex-direction: column; justify-content: space-between; min-height: 655px;
+  background: radial-gradient(ellipse at 75% 22%,#445c7b,transparent 58%),linear-gradient(145deg,#25354d,#172134 72%);
+  position: relative; overflow: hidden; color: #f4f6fa;
+}
+.brand { display: flex; align-items: center; gap: 12px; font-size: 20px; font-weight: 650; letter-spacing: -.038em; }
+.brand img { width: 44px; height: 44px; border-radius: 14px; }
+.story h1 { font-size: clamp(38px,5vw,55px); font-weight: 650; letter-spacing: -.05em; line-height: 1.08; max-width: 11ch; margin: 19px 0 13px; }
+.story p { color: #d0d9e7; max-width: 34ch; font-size: 16px; margin: 0; }
+.illustration { height: 190px; position: relative; display: grid; place-items: center; margin: 25px 0 14px; }
+.illustration:before { content: ""; width: 290px; height: 125px; background: #ffc65420; filter: blur(38px); position: absolute; bottom: 11px; border-radius: 50%; }
+.road { height: 2px; width: 95%; background: linear-gradient(90deg,transparent,#92a4be,transparent); position: absolute; bottom: 29px; }
+.road:after { content: ""; position: absolute; top: 14px; width: 100%; height: 2px; background: repeating-linear-gradient(90deg,transparent 0 18px,#a9b5c8 18px 36px); opacity: .25; }
+.bus { position: relative; width: 220px; height: 98px; background: linear-gradient(165deg,#ffebaa,#f2b529); border-radius: 19px 33px 10px 10px; box-shadow: inset -6px -6px 0 #ad741f45,0 22px 35px #09122470; transform: translateY(-5px); animation: arrival 1.15s cubic-bezier(.2,.8,.3,1) both; }
+.windows { display: flex; gap: 5px; position: absolute; top: 14px; left: 13px; right: 14px; height: 37px; }
+.windows b { flex: 1; border-radius: 6px; background: linear-gradient(140deg,#6683a3,#20354e 72%); border: 1px solid #314760; }
+.windows b:last-child { border-radius: 6px 17px 6px 6px; flex: 1.15; }
+.bus-stripe { height: 9px; position: absolute; left: 0; right: 0; top: 61px; background: #26394f; }
+.bus-text { position: absolute; left: 0; right: 0; top: 73px; text-align: center; color: #26394f; font-size: 9px; font-weight: 800; letter-spacing: .5px; }
+.wheel { position: absolute; bottom: -14px; width: 33px; height: 33px; background: #151d28; border: 6px solid #313f51; border-radius: 50%; box-shadow: inset 0 0 0 5px #97a6b9; left: 24px; }
+.wheel:last-child { left: auto; right: 24px; }
+@keyframes arrival { from { transform: translateX(-125px) translateY(-5px); opacity: .2; } to { transform: translateX(0) translateY(-5px); opacity: 1; } }
+.story-footer { font-size: 13px; color: #c5d0e1; }
+.form-side { padding: 35px 39px 32px; }
+.form-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.form-side h2 { font-size: 33px; font-weight: 650; letter-spacing: -.04em; line-height: 1.15; margin: 0 0 8px; }
+.muted { color: var(--muted); margin: 0; font-size: 14px; }
+.theme-toggle { border: 1px solid var(--border); color: var(--text); background: var(--raised); border-radius: 12px; width: 42px; height: 42px; flex: 0 0 42px; font-size: 20px; }
+fieldSet { padding: 0; margin: 24px 0 20px; border: 0; }
+legend { font-size: 14px; font-weight: 650; }
+.roles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 11px; }
+.role { position: relative; display: flex; padding: 13px 12px; min-height: 95px; align-items: flex-start; gap: 10px; border: 1px solid var(--border); border-radius: 16px; background: var(--raised); cursor: pointer; transition: background .16s,border-color .16s,transform .16s; }
+.role:hover { background: var(--control); }
+.role:active { transform: scale(.985); }
+.role:has(:checked) { border-color: var(--focus); background: color-mix(in srgb,var(--primary) 10%,var(--surface)); box-shadow: inset 0 0 0 1px var(--focus); }
+.role:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.role input { margin: 4px 0 0; width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--primary); }
+.role strong { display: block; font-weight: 650; font-size: 14px; line-height: 1.25; color: var(--text); }
+.role small { display: block; font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.38; }
+label.field { display: grid; gap: 6px; font-size: 14px; font-weight: 600; margin: 13px 0; }
+.field input { background: var(--raised); border: 1px solid var(--border); border-radius: 13px; min-height: 46px; padding: 12px 13px; color: var(--text); width: 100%; }
+.field input::placeholder { color: var(--muted); }
+.password { position: relative; }
+.password input { padding-right: 66px; }
+.password button { position: absolute; right: 8px; top: 7px; background: transparent; border: 0; color: var(--accent); font: inherit; font-size: 13px; padding: 7px; }
+.submit { width: 100%; border: 0; background: var(--primary); color: white; font-weight: 600; min-height: 48px; padding: 13px; border-radius: 14px; margin-top: 15px; transition: filter .15s, transform .15s; }
+.submit:hover { filter: brightness(1.08); }
+.submit:active { transform: scale(.985); }
+[role=alert] { color: var(--error); font-size: 13px; line-height: 1.4; margin-top: 10px; }
+[role=alert]:empty { display: none; }
+.note { margin: 17px 0 0; color: var(--muted); font-size: 12px; }
+@media(max-width:820px) {
+  .shell { display: block; max-width: 535px; }
+  .story { min-height: 0; padding: 25px 27px; }
+  .story h1 { font-size: 37px; max-width: none; margin: 14px 0 6px; }
+  .story p { max-width: none; font-size: 14px; }
+  .illustration { display: none; }
+  .story-footer { margin-top: 13px; }
+  .form-side { padding: 28px 27px; }
+}
+@media(max-width:400px) {
+  body { padding: 12px; }
+  .shell { border-radius: 24px; }
+  .form-side { padding: 23px 18px; }
+  .story { padding: 21px 20px; }
+  .story h1 { font-size: 33px; }
+  .roles { gap: 7px; }
+  .role { padding: 10px 8px; gap: 6px; }
+  .role strong { font-size: 13px; }
+}
+@media(prefers-reduced-motion:reduce){.bus { animation: none; } * { transition: none!important; }}
+</style>
+</head>
+<body>
+  <main class="shell">
+    <section class="story">
+      <div class="brand"><img src="/icon192.png" alt="">GuardianRoute</div>
+      <div><h1>School transport, connected.</h1><p>Boarding records, vehicle assignments and journey updates in one workspace.</p>
+        <div class="illustration" aria-hidden="true"><div class="road"></div><div class="bus"><div class="windows"><b></b><b></b><b></b><b></b></div><div class="bus-stripe"></div><div class="bus-text">SCHOOL TRANSPORT</div><div class="wheel"></div><div class="wheel"></div></div></div>
+      </div>
+      <div class="story-footer">EDI project · GuardianRoute prototype</div>
+    </section>
+    <section class="form-side">
+      <div class="form-head"><div><h2>Welcome back.</h2><p class="muted">Select your role and sign in to continue.</p></div><button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch appearance">☀</button></div>
+      <form method="post" action="/login">
+        <fieldset><legend>Choose your workspace</legend><div class="roles">
+          <label class="role"><input type="radio" name="role" value="conductor" checked><div><strong>Conductor</strong><small>Scan faces and record your trip</small></div></label>
+          <label class="role"><input type="radio" name="role" value="parent"><div><strong>Parent</strong><small>View your child’s journey</small></div></label>
+          <label class="role"><input type="radio" name="role" value="school"><div><strong>School</strong><small>Manage student assignments</small></div></label>
+          <label class="role"><input type="radio" name="role" value="owner"><div><strong>Bus and van owner</strong><small>Monitor assigned vehicles</small></div></label>
+        </div></fieldset>
+        <label class="field">Account name<input id="username" name="username" placeholder="Enter account name" required autocomplete="username"></label>
+        <label class="field">Password<div class="password"><input id="password" type="password" name="password" placeholder="Enter password" required autocomplete="current-password"><button type="button" id="show-password" aria-label="Show password">Show</button></div></label>
+        <div role="alert">LOGIN_ERROR</div>
+        <button class="submit" type="submit">Sign in as Conductor →</button>
+        <p class="note">Local review prototype. Choose the account for your demonstration workspace.</p>
+      </form>
+    </section>
+  </main>
+<script>
+function updateAppearanceButton(){
+ const light=document.documentElement.dataset.theme==='light';
+ const control=document.querySelector('#theme-toggle');
+ control.textContent=light?'☾':'☀';
+ control.setAttribute('aria-label',light?'Switch to dark appearance':'Switch to light appearance');
+ control.title=control.getAttribute('aria-label');
+}
+document.querySelector('#theme-toggle').addEventListener('click',()=>{
+ const next=document.documentElement.dataset.theme==='light'?'dark':'light';
+ document.documentElement.dataset.theme=next;
+ try{localStorage.setItem('guardianroute-theme',next)}catch{}
+ updateAppearanceButton();
+});
+updateAppearanceButton();
+const form=document.querySelector('form');
+function refreshRole(){
+ const role=form.querySelector('input[name=role]:checked');
+ const name=role.closest('label').querySelector('strong').textContent;
+ form.querySelector('button[type=submit]').textContent='Sign in as '+name+' →';
+ if(!document.querySelector('#username').value || document.querySelector('#username').dataset.auto===document.querySelector('#username').value){
+   document.querySelector('#username').value=role.value;document.querySelector('#username').dataset.auto=role.value;
+ }
+}
+form.addEventListener('change',refreshRole);
+document.querySelector('#show-password').onclick=event=>{
+ const input=document.querySelector('#password');const hidden=input.type==='password';
+ input.type=hidden?'text':'password';event.target.textContent=hidden?'Hide':'Show';event.target.setAttribute('aria-label',hidden?'Hide password':'Show password');
+};
+refreshRole();
+</script>
+</body>
+</html>
